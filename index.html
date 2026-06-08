@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Quit Smoking</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --tg-blue: #2AABEE;
+    --bg: #f0f2f5;
+    --card: #ffffff;
+    --text: #1a1f2e;
+    --muted: #8a8f9e;
+    --border: rgba(0,0,0,0.08);
+    --green: #1D9E75;
+    --green-bg: #E1F5EE;
+    --green-text: #0F6E56;
+    --blue-bg: #E6F1FB;
+    --blue-text: #0C447C;
+    --amber-bg: #fdf6ee;
+    --amber-border: #EF9F27;
+    --amber-text: #633806;
+    --red: #E24B4A;
+    --red-bg: #FCEBEB;
+    --red-text: #A32D2D;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--tg-blue);
+    padding: 20px 20px 30px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: 0; right: 0;
+    height: 40px;
+    background: var(--bg);
+    border-radius: 24px 24px 0 0;
+  }
+  .header-top { display: flex; align-items: center; gap: 12px; }
+  .header-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .header-title { color: #fff; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+  .header-sub { color: rgba(255,255,255,0.82); font-size: 13px; margin-top: 2px; }
+  .gear-btn {
+    position: absolute; top: 18px; right: 16px; z-index: 3;
+    width: 40px; height: 40px; border-radius: 12px; border: none;
+    background: rgba(255,255,255,0.18); color: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: background .15s;
+  }
+  .gear-btn:hover { background: rgba(255,255,255,0.3); }
+  .gear-btn:active { transform: scale(0.95); }
+
+  /* ── Content & cards ── */
+  .content { padding: 12px 16px 100px; display: flex; flex-direction: column; gap: 12px; }
+
+  .card {
+    background: var(--card); border-radius: 16px;
+    border: 0.5px solid var(--border); overflow: hidden;
+    animation: fadeUp .3s ease both;
+  }
+  .card:nth-child(2) { animation-delay: .06s; }
+  .card:nth-child(3) { animation-delay: .12s; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    padding: 12px 16px; display: flex; align-items: center; gap: 8px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .card-header-icon {
+    width: 28px; height: 28px; border-radius: 8px; background: var(--blue-bg);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .card-header-title { font-size: 14px; font-weight: 600; color: var(--blue-text); }
+  .card-body { padding: 14px 16px; }
+
+  /* ── Primary button ── */
+  .submit-btn {
+    width: 100%; height: 52px; border-radius: 14px; border: none;
+    background: var(--tg-blue); color: #fff; font-size: 16px; font-weight: 600;
+    font-family: 'Manrope', sans-serif; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all .15s;
+  }
+  .submit-btn:hover { background: #229ed9; }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { background: rgba(0,0,0,0.1); color: var(--muted); cursor: default; transform: none; }
+
+  .link-btn {
+    background: none; border: none; font-family: 'Manrope', sans-serif;
+    font-size: 13px; font-weight: 600; color: var(--tg-blue);
+    cursor: pointer; padding: 6px 4px;
+  }
+  .link-btn.red { color: var(--red); }
+  .link-btn:hover { text-decoration: underline; }
+
+  /* ── Today action ── */
+  .today-done {
+    background: var(--green-bg); border-radius: 14px; padding: 18px 16px;
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
+  }
+  .today-done-check {
+    width: 48px; height: 48px; border-radius: 50%; background: var(--green);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 6px;
+  }
+  .today-done-title { font-size: 17px; font-weight: 700; color: var(--green-text); }
+  .today-done-saved { font-size: 14px; font-weight: 600; color: var(--green); }
+  .today-hint { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+
+  /* ── Savings summary ── */
+  .savings-hero {
+    background: var(--green-bg); border-radius: 14px; padding: 16px;
+    text-align: center; margin-bottom: 12px;
+  }
+  .savings-hero-label { font-size: 13px; font-weight: 600; color: var(--green-text); }
+  .savings-hero-val { font-size: 34px; font-weight: 800; color: var(--green); letter-spacing: -.02em; line-height: 1.1; margin: 2px 0; }
+  .savings-hero-sub { font-size: 13px; color: var(--green-text); opacity: .85; }
+
+  .tiles { display: flex; gap: 8px; }
+  .tile {
+    flex: 1; background: var(--bg); border-radius: 12px; padding: 12px 8px;
+    text-align: center; min-width: 0;
+  }
+  .tile-val { font-size: 17px; font-weight: 700; color: var(--text); }
+  .tile-val.big { font-size: 19px; }
+  .tile-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .tile-sub { font-size: 10px; color: var(--muted); margin-top: 4px; line-height: 1.3; }
+
+  /* ── Calendar ── */
+  .cal-header {
+    display: flex; align-items: center; padding: 8px 10px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .cal-nav-btn {
+    width: 36px; height: 36px; border-radius: 10px; border: none; background: transparent;
+    color: var(--tg-blue); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .15s; flex-shrink: 0;
+  }
+  .cal-nav-btn:hover { background: var(--blue-bg); }
+  .cal-nav-btn:disabled { color: rgba(0,0,0,.18); cursor: default; }
+  .cal-month { flex: 1; text-align: center; font-size: 15px; font-weight: 700; color: var(--text); }
+
+  .cal-weekdays {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    padding: 10px 12px 2px;
+  }
+  .cal-weekdays div { text-align: center; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .cal-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    padding: 4px 12px 14px;
+  }
+  .cal-day {
+    aspect-ratio: 1 / 1; border-radius: 10px; border: 0.5px solid var(--border);
+    background: var(--bg); font-size: 13px; font-weight: 700; color: var(--text);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    position: relative; transition: all .15s;
+  }
+  .cal-day:hover { background: var(--blue-bg); }
+  .cal-day.empty { background: transparent; border: none; cursor: default; }
+  .cal-day.empty:hover { background: transparent; }
+  .cal-day.future { color: var(--muted); opacity: .4; cursor: default; }
+  .cal-day.future:hover { background: var(--bg); }
+  .cal-day.today {
+    background: var(--tg-blue); border-color: var(--tg-blue); color: #fff;
+  }
+  .cal-day.today:hover { background: #229ed9; }
+  .cal-day.marked {
+    background: var(--green-bg) !important; border-color: var(--green) !important;
+    color: var(--green-text) !important;
+  }
+  .cal-day.marked:hover { background: #d2efe5 !important; }
+  .cal-day.marked.today { box-shadow: inset 0 0 0 2px var(--tg-blue); }
+  .cal-day.marked::after {
+    content: ''; position: absolute; top: -4px; right: -4px;
+    width: 14px; height: 14px; background: var(--green);
+    border-radius: 50%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6l2.5 2.5 4.5-4.5' stroke='white' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-size: 10px; background-repeat: no-repeat; background-position: center;
+  }
+  .cal-legend { display: flex; gap: 14px; padding: 0 12px 14px; }
+  .cal-legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+  .cal-legend-dot { width: 13px; height: 13px; border-radius: 4px; border: 0.5px solid; }
+  .cal-legend-dot.today { background: var(--tg-blue); border-color: var(--tg-blue); }
+  .cal-legend-dot.free { background: var(--green-bg); border-color: var(--green); }
+
+  /* ── Goal / buy ── */
+  .goal-name { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -.01em; margin-bottom: 14px; word-break: break-word; }
+  .progress-track { height: 12px; border-radius: 8px; background: var(--bg); overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 8px; background: var(--green); transition: width .4s ease; }
+  .progress-cap { font-size: 12px; color: var(--muted); margin: 8px 0 14px; }
+  .goal-reached {
+    background: var(--green-bg); border-radius: 14px; padding: 18px 16px; text-align: center;
+  }
+  .goal-reached-title { font-size: 18px; font-weight: 800; color: var(--green-text); }
+  .goal-reached-sub { font-size: 13px; color: var(--green-text); opacity: .85; margin-top: 6px; line-height: 1.4; }
+  .goal-actions { display: flex; justify-content: center; gap: 16px; margin-top: 12px; }
+
+  .field { margin-bottom: 12px; }
+  .field-label { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 7px; display: block; }
+  .input {
+    width: 100%; height: 50px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: var(--bg); font-size: 16px; font-weight: 600; font-family: 'Manrope', sans-serif;
+    color: var(--text); outline: none; transition: border .15s; padding: 0 14px;
+  }
+  .input:focus { border-color: var(--tg-blue); }
+  .form-error { font-size: 12px; color: var(--red); min-height: 16px; margin-bottom: 6px; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    color: #fff; padding: 12px 20px; border-radius: 14px;
+    font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+    opacity: 0; transition: all .3s; pointer-events: none; z-index: 400;
+    max-width: 90%; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.green { background: var(--green); }
+  .toast.red   { background: var(--red); }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none;
+    background: rgba(10,15,30,0.55);
+    align-items: flex-end; justify-content: center;
+    position: fixed; inset: 0; z-index: 300;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card); border-radius: 24px 24px 0 0;
+    padding: 22px 20px 34px; width: 100%; max-width: 430px;
+    animation: slideUp .25s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+  .modal-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--border); margin: 0 auto 18px; }
+  .modal-icon {
+    width: 52px; height: 52px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;
+  }
+  .modal-icon.blue { background: var(--blue-bg); color: var(--blue-text); }
+  .modal-icon.red  { background: var(--red-bg);  color: var(--red); }
+  .modal-title { font-size: 17px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+  .modal-sub { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 18px; line-height: 1.5; }
+  .modal-input {
+    width: 100%; height: 52px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: var(--bg); font-size: 18px; font-weight: 700; font-family: 'Manrope', sans-serif;
+    text-align: center; color: var(--text); outline: none; transition: border .15s; margin-bottom: 4px;
+  }
+  .modal-input:focus { border-color: var(--tg-blue); }
+  .modal-input.error { border-color: var(--red); animation: shake .3s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .modal-error { font-size: 12px; color: var(--red); text-align: center; min-height: 18px; margin-bottom: 10px; }
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-btn {
+    flex: 1; height: 50px; border-radius: 12px; border: none;
+    font-size: 15px; font-weight: 600; font-family: 'Manrope', sans-serif;
+    cursor: pointer; transition: all .15s;
+  }
+  .modal-btn:active { transform: scale(0.98); }
+  .modal-btn.cancel-action { background: var(--bg); color: var(--muted); }
+  .modal-btn.cancel-action:hover { background: #e0e2e6; }
+  .modal-btn.confirm { background: var(--red); color: #fff; }
+  .modal-btn.confirm:hover { background: #c73f3e; }
+  .modal-btn.confirm-blue { background: var(--tg-blue); color: #fff; }
+  .modal-btn.confirm-blue:hover { background: #229ed9; }
+
+  /* ── Bottom nav ── */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px; background: #fff;
+    border-top: 0.5px solid var(--border); display: flex;
+    padding-bottom: env(safe-area-inset-bottom, 8px); z-index: 100;
+  }
+  .nav-tab {
+    flex: 1; padding: 10px 8px 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; color: var(--muted); font-size: 11px; font-weight: 500; transition: color .15s;
+  }
+  .nav-tab.active { color: var(--tg-blue); }
+
+  .page { display: none; }
+  .page.active { display: flex; flex-direction: column; gap: 12px; }
+</style>
+</head>
+<body>
+
+<!-- ── SVG icon sprite ── -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ico-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 20c0-8.5 6-15 16-16 0 10-6.5 16-16 16Z"/>
+    <path d="M9.5 14.5c2-3 4.5-5 8.5-6"/>
+  </symbol>
+  <symbol id="ico-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/>
+  </symbol>
+  <symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="20 6 9 17 4 12"/>
+  </symbol>
+  <symbol id="ico-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="6" width="18" height="13" rx="3"/>
+    <path d="M3 10h18"/>
+    <circle cx="16.5" cy="14.5" r="1.2" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="ico-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="4.5" width="18" height="17" rx="2.5"/>
+    <path d="M3 9h18M8 3v3M16 3v3"/>
+  </symbol>
+  <symbol id="ico-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"/>
+    <circle cx="12" cy="12" r="5"/>
+    <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="ico-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="15 6 9 12 15 18"/>
+  </symbol>
+  <symbol id="ico-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="9 6 15 12 9 18"/>
+  </symbol>
+</svg>
+
+<!-- ── Header ── -->
+<div class="header">
+  <button class="gear-btn" onclick="openSettings()" aria-label="Settings">
+    <svg width="22" height="22"><use href="#ico-gear"/></svg>
+  </button>
+  <div class="header-top">
+    <div class="header-icon">
+      <svg width="28" height="28" style="color:#fff"><use href="#ico-leaf"/></svg>
+    </div>
+    <div>
+      <div class="header-title">Quit Smoking</div>
+      <div class="header-sub">Every smoke-free day adds up</div>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- ════════ PAGE: SAVINGS ════════ -->
+  <div id="page-savings" class="page active">
+
+    <!-- Today action -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <svg width="16" height="16" style="color:#185FA5"><use href="#ico-check"/></svg>
+        </div>
+        <span class="card-header-title">Today</span>
+      </div>
+      <div class="card-body" id="today-body"></div>
+    </div>
+
+    <!-- Savings summary -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <svg width="16" height="16" style="color:#185FA5"><use href="#ico-wallet"/></svg>
+        </div>
+        <span class="card-header-title">Your savings</span>
+      </div>
+      <div class="card-body" id="summary-body"></div>
+    </div>
+
+    <!-- Calendar -->
+    <div class="card">
+      <div class="cal-header">
+        <button class="cal-nav-btn" id="cal-prev" onclick="changeMonth(-1)" aria-label="Previous month">
+          <svg width="20" height="20"><use href="#ico-chevron-left"/></svg>
+        </button>
+        <div class="cal-month" id="cal-month"></div>
+        <button class="cal-nav-btn" id="cal-next" onclick="changeMonth(1)" aria-label="Next month">
+          <svg width="20" height="20"><use href="#ico-chevron-right"/></svg>
+        </button>
+      </div>
+      <div class="cal-weekdays">
+        <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-legend">
+        <div class="cal-legend-item"><div class="cal-legend-dot today"></div> Today</div>
+        <div class="cal-legend-item"><div class="cal-legend-dot free"></div> Smoke-free</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════════ PAGE: I WANT TO BUY ════════ -->
+  <div id="page-buy" class="page">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <svg width="16" height="16" style="color:#185FA5"><use href="#ico-target"/></svg>
+        </div>
+        <span class="card-header-title" id="buy-header-title">I want to buy</span>
+      </div>
+      <div class="card-body" id="buy-body"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Bottom nav ── -->
+<div class="bottom-nav">
+  <div class="nav-tab active" id="tab-savings" onclick="switchTab('savings')">
+    <svg width="24" height="24"><use href="#ico-wallet"/></svg>
+    Savings
+  </div>
+  <div class="nav-tab" id="tab-buy" onclick="switchTab('buy')">
+    <svg width="24" height="24"><use href="#ico-target"/></svg>
+    I want to buy
+  </div>
+</div>
+
+<!-- ── Settings modal ── -->
+<div class="modal-overlay" id="settings-overlay" onclick="closeSettings(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-icon blue"><svg width="24" height="24"><use href="#ico-wallet"/></svg></div>
+    <div class="modal-title">Daily cigarette cost</div>
+    <div class="modal-sub">How much you'd spend on cigarettes per day (€)</div>
+    <input class="modal-input" id="cost-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+    <div class="modal-error" id="cost-error"></div>
+    <div class="modal-btns">
+      <button class="modal-btn cancel-action" onclick="closeSettings()">Cancel</button>
+      <button class="modal-btn confirm-blue" onclick="saveSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Generic confirm modal ── -->
+<div class="modal-overlay" id="confirm-overlay" onclick="closeConfirm(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-icon red"><svg width="24" height="24"><use href="#ico-check"/></svg></div>
+    <div class="modal-title" id="confirm-title"></div>
+    <div class="modal-sub" id="confirm-sub"></div>
+    <div class="modal-btns">
+      <button class="modal-btn cancel-action" onclick="closeConfirm()">Cancel</button>
+      <button class="modal-btn confirm" id="confirm-ok" onclick="doConfirm()"></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ══════════════════════════════════════════════════════
+     Telegram WebApp + storage
+     ══════════════════════════════════════════════════════ */
+  var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+
+  var useCloud = false;
+  try {
+    useCloud = !!(tg && tg.CloudStorage && tg.CloudStorage.getItems &&
+                  (tg.isVersionAtLeast ? tg.isVersionAtLeast('6.9') : true));
+  } catch (e) { useCloud = !!(tg && tg.CloudStorage); }
+
+  function localKeys() {
+    var out = [];
+    try { for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch (e) {}
+    return out;
+  }
+  function localItems(keys) {
+    var o = {};
+    keys.forEach(function (k) { try { var v = localStorage.getItem(k); o[k] = (v === null ? '' : v); } catch (e) { o[k] = ''; } });
+    return o;
+  }
+
+  var Store = {
+    setItem: function (key, value) {
+      return new Promise(function (resolve) {
+        try { localStorage.setItem(key, value); } catch (e) {}
+        if (useCloud) {
+          try { tg.CloudStorage.setItem(key, value, function (err, ok) { resolve(!err && ok); }); }
+          catch (e) { resolve(false); }
+        } else { resolve(true); }
+      });
+    },
+    removeItem: function (key) {
+      return new Promise(function (resolve) {
+        try { localStorage.removeItem(key); } catch (e) {}
+        if (useCloud) {
+          try { tg.CloudStorage.removeItem(key, function (err, ok) { resolve(!err && ok); }); }
+          catch (e) { resolve(false); }
+        } else { resolve(true); }
+      });
+    },
+    getKeys: function () {
+      return new Promise(function (resolve) {
+        if (useCloud) {
+          try {
+            tg.CloudStorage.getKeys(function (err, keys) { resolve((err || !keys) ? localKeys() : keys); });
+          } catch (e) { resolve(localKeys()); }
+        } else { resolve(localKeys()); }
+      });
+    },
+    getItems: function (keys) {
+      return new Promise(function (resolve) {
+        if (!keys.length) { resolve({}); return; }
+        if (useCloud) {
+          try {
+            tg.CloudStorage.getItems(keys, function (err, values) { resolve((err || !values) ? localItems(keys) : values); });
+          } catch (e) { resolve(localItems(keys)); }
+        } else { resolve(localItems(keys)); }
+      });
+    }
+  };
+
+  /* ══════════════════════════════════════════════════════
+     State
+     ══════════════════════════════════════════════════════ */
+  var dailyCost = null;          // number | null
+  var goal = null;               // { name, price } | null
+  var marked = new Set();        // set of 'YYYY-MM-DD'
+  var goalEditing = false;
+  var confirmAction = null;
+
+  var MONTHS = ['January','February','March','April','May','June',
+                'July','August','September','October','November','December'];
+
+  var calYear, calMonth;         // currently displayed calendar month
+
+  /* ── Date helpers (local time) ── */
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function keyOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function todayKey() { return keyOf(today()); }
+  function parseKey(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+
+  /* ── Calculations ── */
+  function countInRange(daysBack) {
+    var end = today();
+    var start = new Date(end); start.setDate(start.getDate() - (daysBack - 1));
+    var c = 0;
+    marked.forEach(function (k) { var d = parseKey(k); if (d >= start && d <= end) c++; });
+    return c;
+  }
+  function totalSaved()  { return (dailyCost || 0) * marked.size; }
+  function todaySaved()  { return marked.has(todayKey()) ? (dailyCost || 0) : 0; }
+  function last7Saved()  { return (dailyCost || 0) * countInRange(7); }
+  function last30Saved() { return (dailyCost || 0) * countInRange(30); }
+
+  function eur(n) {
+    if (n == null || isNaN(n)) n = 0;
+    var r = Math.round(n * 100) / 100;
+    if (Math.abs(r - Math.round(r)) < 1e-9) return '\u20AC' + Math.round(r);
+    return '\u20AC' + r.toFixed(2);
+  }
+
+  function haptic(kind) {
+    try {
+      if (tg && tg.HapticFeedback) {
+        if (kind === 'success') tg.HapticFeedback.notificationOccurred('success');
+        else tg.HapticFeedback.impactOccurred('medium');
+      }
+    } catch (e) {}
+  }
+
+  /* ══════════════════════════════════════════════════════
+     Persistence helpers
+     ══════════════════════════════════════════════════════ */
+  function persistMonth(ym) {
+    var days = [];
+    marked.forEach(function (k) { if (k.indexOf(ym + '-') === 0) days.push(parseInt(k.slice(8), 10)); });
+    days.sort(function (a, b) { return a - b; });
+    var key = 'qs_days_' + ym;
+    if (days.length === 0) return Store.removeItem(key);
+    return Store.setItem(key, days.join(','));
+  }
+
+  async function loadState() {
+    var keys = await Store.getKeys();
+    var dayKeys = keys.filter(function (k) { return k.indexOf('qs_days_') === 0; });
+    var items = await Store.getItems(dayKeys.concat(['qs_dailyCost', 'qs_goal']));
+
+    var dc = parseFloat(items['qs_dailyCost']);
+    dailyCost = isNaN(dc) ? null : dc;
+
+    goal = null;
+    if (items['qs_goal']) { try { goal = JSON.parse(items['qs_goal']); } catch (e) { goal = null; } }
+
+    marked = new Set();
+    dayKeys.forEach(function (k) {
+      var ym = k.replace('qs_days_', '');
+      (items[k] || '').split(',').forEach(function (s) {
+        var d = parseInt(s, 10);
+        if (d >= 1 && d <= 31) marked.add(ym + '-' + pad2(d));
+      });
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════
+     Rendering
+     ══════════════════════════════════════════════════════ */
+  function renderAll() { renderToday(); renderSummary(); renderCalendar(); renderBuy(); }
+
+  function renderToday() {
+    var el = document.getElementById('today-body');
+    if (dailyCost == null) {
+      el.innerHTML =
+        '<div class="today-hint">Set your daily cost to start</div>' +
+        '<button class="submit-btn" onclick="openSettings()">Set daily cost</button>';
+      return;
+    }
+    if (marked.has(todayKey())) {
+      el.innerHTML =
+        '<div class="today-done">' +
+          '<div class="today-done-check"><svg width="26" height="26" style="color:#fff"><use href="#ico-check"/></svg></div>' +
+          '<div class="today-done-title">Smoke-free today</div>' +
+          '<div class="today-done-saved">+' + eur(dailyCost) + ' saved</div>' +
+          '<button class="link-btn" onclick="toggleDay(\'' + todayKey() + '\')">Undo</button>' +
+        '</div>';
+    } else {
+      el.innerHTML =
+        '<button class="submit-btn" onclick="markDay(\'' + todayKey() + '\', true)">' +
+          '<svg width="20" height="20"><use href="#ico-check"/></svg> I didn\'t smoke today</button>';
+    }
+  }
+
+  function renderSummary() {
+    var el = document.getElementById('summary-body');
+    var n = marked.size;
+    el.innerHTML =
+      '<div class="savings-hero">' +
+        '<div class="savings-hero-label">Total saved</div>' +
+        '<div class="savings-hero-val">' + eur(totalSaved()) + '</div>' +
+        '<div class="savings-hero-sub">' + n + ' smoke-free day' + (n === 1 ? '' : 's') + '</div>' +
+      '</div>' +
+      '<div class="tiles">' +
+        '<div class="tile"><div class="tile-val">' + eur(todaySaved()) + '</div><div class="tile-label">Today</div></div>' +
+        '<div class="tile"><div class="tile-val">' + eur(last7Saved()) + '</div><div class="tile-label">Last 7 days</div></div>' +
+        '<div class="tile"><div class="tile-val">' + eur(last30Saved()) + '</div><div class="tile-label">Last 30 days</div></div>' +
+      '</div>';
+  }
+
+  function renderCalendar() {
+    document.getElementById('cal-month').textContent = MONTHS[calMonth] + ' ' + calYear;
+
+    var t = today();
+    var canNext = (calYear < t.getFullYear()) || (calYear === t.getFullYear() && calMonth < t.getMonth());
+    document.getElementById('cal-next').disabled = !canNext;
+
+    var first = new Date(calYear, calMonth, 1);
+    var lead = (first.getDay() + 6) % 7;            // Monday-based offset
+    var daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    var tKey = todayKey();
+
+    var html = '';
+    for (var i = 0; i < lead; i++) html += '<div class="cal-day empty"></div>';
+    for (var day = 1; day <= daysInMonth; day++) {
+      var k = calYear + '-' + pad2(calMonth + 1) + '-' + pad2(day);
+      var cls = 'cal-day';
+      if (k > tKey) cls += ' future';
+      if (k === tKey) cls += ' today';
+      if (marked.has(k)) cls += ' marked';
+      var click = (k > tKey) ? '' : ' onclick="toggleDay(\'' + k + '\')"';
+      html += '<div class="' + cls + '"' + click + '>' + day + '</div>';
+    }
+    document.getElementById('cal-grid').innerHTML = html;
+  }
+
+  function renderBuy() {
+    var el = document.getElementById('buy-body');
+    var title = document.getElementById('buy-header-title');
+
+    if (!goal || goalEditing) {
+      title.textContent = goalEditing ? 'Change goal' : 'I want to buy';
+      var nm = (goalEditing && goal) ? goal.name : '';
+      var pr = (goalEditing && goal) ? goal.price : '';
+      var extra = '';
+      if (goalEditing) {
+        extra =
+          '<div class="goal-actions">' +
+            '<button class="link-btn" onclick="cancelEdit()">Cancel</button>' +
+            '<button class="link-btn red" onclick="removeGoal()">Remove goal</button>' +
+          '</div>';
+      }
+      el.innerHTML =
+        '<div class="field">' +
+          '<label class="field-label">What do you want to buy?</label>' +
+          '<input class="input" id="goal-name-input" type="text" autocomplete="off" placeholder="e.g. AirPods Pro" value="' + escapeAttr(nm) + '">' +
+        '</div>' +
+        '<div class="field">' +
+          '<label class="field-label">Price (\u20AC)</label>' +
+          '<input class="input" id="goal-price-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="' + (pr === '' ? '' : pr) + '">' +
+        '</div>' +
+        '<div class="form-error" id="goal-error"></div>' +
+        '<button class="submit-btn" onclick="submitGoal()"><svg width="20" height="20"><use href="#ico-check"/></svg> Set goal</button>' +
+        extra;
+      return;
+    }
+
+    // Active goal view
+    title.textContent = 'My goal';
+    var P = goal.price;
+    var T = totalSaved();
+    var toGo = Math.max(0, P - T);
+    var pct = P > 0 ? Math.min(100, Math.round(T / P * 100)) : 0;
+    var reached = toGo <= 0;
+
+    var body =
+      '<div class="goal-name">' + escapeHtml(goal.name) + '</div>' +
+      '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="progress-cap">' + eur(Math.min(T, P)) + ' of ' + eur(P) + ' \u00B7 ' + pct + '%</div>';
+
+    if (reached) {
+      body +=
+        '<div class="goal-reached">' +
+          '<div class="goal-reached-title">\uD83C\uDF89 You can buy it now!</div>' +
+          '<div class="goal-reached-sub">You\u2019ve saved ' + eur(T) + ' \u2014 enough for ' + escapeHtml(goal.name) + ' (' + eur(P) + ').</div>' +
+        '</div>';
+    } else {
+      var daysStr, sub;
+      if (dailyCost && dailyCost > 0) {
+        var d = Math.ceil(toGo / dailyCost);
+        daysStr = String(d);
+        sub = '\u2248 ' + d + ' days if you stay smoke-free';
+      } else {
+        daysStr = '\u2014';
+        sub = 'Set your daily cost';
+      }
+      body +=
+        '<div class="tiles">' +
+          '<div class="tile"><div class="tile-val big">' + eur(toGo) + '</div><div class="tile-label">\u20AC to go</div></div>' +
+          '<div class="tile"><div class="tile-val big">' + daysStr + '</div><div class="tile-label">Days to go</div><div class="tile-sub">' + sub + '</div></div>' +
+        '</div>';
+    }
+
+    body += '<div class="goal-actions"><button class="link-btn" onclick="changeGoal()">Change goal</button></div>';
+    el.innerHTML = body;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function escapeAttr(s) {
+    return escapeHtml(s).replace(/"/g, '&quot;');
+  }
+
+  /* ══════════════════════════════════════════════════════
+     Actions
+     ══════════════════════════════════════════════════════ */
+  function markDay(k, isToday) {
+    if (dailyCost == null) { openSettings(); return; }
+    var wasReached = goal && totalSaved() >= goal.price;
+    marked.add(k);
+    persistMonth(k.slice(0, 7));
+    haptic('medium');
+    var nowReached = goal && totalSaved() >= goal.price;
+    renderAll();
+    toast(isToday ? ('Great! You saved ' + eur(dailyCost) + ' today') : 'Day marked', 'green');
+    if (!wasReached && nowReached) haptic('success');
+  }
+
+  function unmarkDay(k) {
+    marked.delete(k);
+    persistMonth(k.slice(0, 7));
+    renderAll();
+    toast('Day unmarked', 'red');
+  }
+
+  function toggleDay(k) {
+    if (k > todayKey()) return; // future
+    if (marked.has(k)) {
+      openConfirm('Unmark this day?', 'This day will no longer count toward your savings.', 'Unmark', unmarkDay.bind(null, k));
+    } else {
+      markDay(k, k === todayKey());
+    }
+  }
+
+  function changeMonth(delta) {
+    if (delta > 0) {
+      var t = today();
+      var atCurrent = (calYear === t.getFullYear() && calMonth === t.getMonth());
+      var inFuture = (calYear > t.getFullYear()) || atCurrent;
+      if (inFuture) return;
+    }
+    calMonth += delta;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar();
+  }
+
+  /* ── Goal ── */
+  function submitGoal() {
+    var name = (document.getElementById('goal-name-input').value || '').trim();
+    var price = parseFloat((document.getElementById('goal-price-input').value || '').replace(',', '.'));
+    var err = document.getElementById('goal-error');
+    if (!name) { err.textContent = 'Enter what you want to buy.'; return; }
+    if (isNaN(price) || price <= 0) { err.textContent = 'Enter a valid price.'; return; }
+    goal = { name: name, price: Math.round(price * 100) / 100 };
+    Store.setItem('qs_goal', JSON.stringify(goal));
+    goalEditing = false;
+    renderBuy();
+    toast('Goal saved', 'green');
+    if (totalSaved() >= goal.price) haptic('success');
+  }
+  function changeGoal() { goalEditing = true; renderBuy(); }
+  function cancelEdit() { goalEditing = false; renderBuy(); }
+  function removeGoal() {
+    openConfirm('Remove this goal?', 'Your saved money stays \u2014 only this goal is removed.', 'Remove', function () {
+      goal = null;
+      Store.removeItem('qs_goal');
+      goalEditing = false;
+      renderBuy();
+      toast('Goal removed', 'red');
+    });
+  }
+
+  /* ── Settings ── */
+  function openSettings() {
+    var inp = document.getElementById('cost-input');
+    inp.value = (dailyCost != null) ? String(dailyCost) : '';
+    document.getElementById('cost-error').textContent = '';
+    inp.classList.remove('error');
+    document.getElementById('settings-overlay').classList.add('open');
+    setTimeout(function () { inp.focus(); }, 100);
+  }
+  function closeSettings(e) {
+    if (e && e.target !== document.getElementById('settings-overlay')) return;
+    document.getElementById('settings-overlay').classList.remove('open');
+  }
+  function saveSettings() {
+    var inp = document.getElementById('cost-input');
+    var v = parseFloat((inp.value || '').replace(',', '.'));
+    if (isNaN(v) || v <= 0) {
+      document.getElementById('cost-error').textContent = 'Please enter a valid amount.';
+      inp.classList.add('error');
+      setTimeout(function () { inp.classList.remove('error'); }, 400);
+      return;
+    }
+    dailyCost = Math.round(v * 100) / 100;
+    Store.setItem('qs_dailyCost', String(dailyCost));
+    document.getElementById('settings-overlay').classList.remove('open');
+    renderAll();
+    toast('Daily cost updated', 'green');
+  }
+
+  /* ── Confirm modal ── */
+  function openConfirm(title, sub, label, action) {
+    document.getElementById('confirm-title').textContent = title;
+    document.getElementById('confirm-sub').textContent = sub;
+    document.getElementById('confirm-ok').textContent = label;
+    confirmAction = action;
+    document.getElementById('confirm-overlay').classList.add('open');
+  }
+  function closeConfirm(e) {
+    if (e && e.target !== document.getElementById('confirm-overlay')) return;
+    document.getElementById('confirm-overlay').classList.remove('open');
+    confirmAction = null;
+  }
+  function doConfirm() {
+    var a = confirmAction;
+    document.getElementById('confirm-overlay').classList.remove('open');
+    confirmAction = null;
+    if (a) a();
+  }
+
+  /* ── Nav & toast ── */
+  function switchTab(tab) {
+    document.querySelectorAll('.page').forEach(function (p) { p.classList.remove('active'); });
+    document.querySelectorAll('.nav-tab').forEach(function (t) { t.classList.remove('active'); });
+    document.getElementById('page-' + tab).classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+  }
+  var toastTimer = null;
+  function toast(msg, color) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + (color || 'green');
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3000);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      if (document.getElementById('settings-overlay').classList.contains('open')) saveSettings();
+      else if (document.getElementById('confirm-overlay').classList.contains('open')) doConfirm();
+    }
+    if (e.key === 'Escape') {
+      document.getElementById('settings-overlay').classList.remove('open');
+      document.getElementById('confirm-overlay').classList.remove('open');
+    }
+  });
+
+  /* ══════════════════════════════════════════════════════
+     Init
+     ══════════════════════════════════════════════════════ */
+  (function () {
+    var t = today();
+    calYear = t.getFullYear();
+    calMonth = t.getMonth();
+  })();
+
+  async function init() {
+    if (tg) {
+      try { tg.ready(); } catch (e) {}
+      try { tg.expand(); } catch (e) {}
+      try { tg.setHeaderColor('#2AABEE'); } catch (e) {}
+      try { tg.setBackgroundColor('#f0f2f5'); } catch (e) {}
+    }
+    renderAll();                 // initial paint (empty state)
+    await loadState();
+    renderAll();                 // repaint with stored data
+    if (dailyCost == null) openSettings();
+  }
+  init();
+</script>
+</body>
+</html>
